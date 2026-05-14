@@ -1,0 +1,15 @@
+{
+    "require": {
+        "roots/acorn": "^6.1"
+    },
+    "scripts": {
+        "post-autoload-dump": [
+            "Roots\\Acorn\\ComposerScripts::postAutoloadDump"
+        ]
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/"
+        }   
+  }
+}

@@ -1,0 +1,18 @@
+@import "tailwindcss" theme(static);
+@source "../../app/**/*.php";
+@source "../**/*.blade.php";
+@source "../**/*.js";
+/* 
+#wpadminbar {
+  position: fixed !important;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 99999;
+} */
+
+footer{
+  position: relative;
+  bottom: 0;
+  width: 100%;
+}

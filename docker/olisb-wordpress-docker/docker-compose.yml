@@ -1,0 +1,81 @@
+version: "3.9"
+
+services:
+  wordpress:
+    container_name: olisb-wordpress-apache
+    build: ./
+    # restart: always
+    ports:
+      - 8080:443
+    env_file:
+      - ../config/.env.dev
+    links: 
+      - db:db
+    volumes:
+      - ../config/shop-site.conf:/etc/apache2/sites-available/000-default.conf
+      - olisb-wordpress-data:/var/www/html
+      - ../config/uploads.ini:/usr/local/etc/php/conf.d/uploads.ini
+    secrets:
+      - source: apache-selfsigned-crt
+        target: /etc/apache2/ssl/prestashop/apache-selfsigned.crt
+      - source: apache-selfsigned-key
+        target: /etc/apache2/ssl/prestashop/apache-selfsigned.key
+    networks:
+      creativium-wordpress-db:
+        ipv4_address: 172.52.0.2
+    depends_on:
+      - db
+
+  db:
+    container_name: olisb-wordpress-database
+    image: mysql:8.0.33
+    command: ["--default-authentication-plugin=mysql_native_password"]
+    volumes:
+      - type: volume
+        source: db
+        target: /var/lib/mysql
+        # - ../init:/docker-entrypoint-initdb.d
+    ports:
+      - 3307:3306
+    env_file:
+      - ../config/.env.dev
+    networks:
+      creativium-wordpress-db:
+        # możliwe ze wymagana będzie zmiana ip, również powinna być stała ( na potrzeby dev - produkcji nie robiłem)
+        ipv4_address: 172.52.0.3
+
+  phpadmin:
+    container_name: olisb-wordpress-phpadmin
+    image: phpmyadmin/phpmyadmin
+    links:
+     - db:db
+    ports:
+     - "9010:80"
+    networks:
+      creativium-wordpress-db:
+        ipv4_address: 172.52.0.4
+    env_file:
+      - ../config/.env.dev
+  
+networks:
+  creativium-wordpress-db:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.52.0.0/16
+          gateway: 172.52.0.1
+
+volumes:
+  db:
+  olisb-wordpress-data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ${PWD}/../../olisb-wordpress
+
+secrets:
+  apache-selfsigned-crt:
+    file: ../certificates/cert/apache-selfsigned.crt
+  apache-selfsigned-key:
+    file: ../certificates/key/apache-selfsigned.key
