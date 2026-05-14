@@ -1,0 +1,3 @@
+docker/*/.env.dev
+docker/*/.env
+docker/*/shop-site.conf
